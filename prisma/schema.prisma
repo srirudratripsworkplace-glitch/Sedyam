@@ -25,15 +25,57 @@ model Product {
   slug        String    @unique @db.VarChar(200)
   description String    @db.Text
   category    Category
+  categoryId  Int?
   division    String?   @db.VarChar(180)
+  subcategory String?   @db.VarChar(180)
+  price       Decimal?  @db.Decimal(12, 2)
   image       String?   @db.VarChar(500)
   image2      String?   @db.VarChar(500)
   visible     Boolean   @default(true)
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
   enquiries   Enquiry[]
+  images      ProductImage[]
+  variants    ProductVariant[]
+  productCategory ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
 
   @@index([category, visible])
+}
+
+model ProductImage {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  path      String   @db.VarChar(500)
+  alt       String?  @db.VarChar(240)
+  position  Int      @default(0)
+  createdAt DateTime @default(now())
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId, position])
+}
+
+model ProductVariant {
+  id        Int      @id @default(autoincrement())
+  productId Int
+  name      String   @db.VarChar(180)
+  price     Decimal? @db.Decimal(12, 2)
+  stock     Int      @default(0)
+  sku       String?  @db.VarChar(100)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  product   Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+  @@unique([productId, sku])
+}
+
+model ProductCategory {
+  id        Int       @id @default(autoincrement())
+  name      String    @unique @db.VarChar(120)
+  channel   Category
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  products  Product[]
 }
 
 model Admin {
