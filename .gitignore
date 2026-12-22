@@ -16,6 +16,9 @@ build/
 # Logs
 *.log
 
+# Local exports and production database backups
+backups/
+
 # OS files
 .DS_Store
 Thumbs.db
