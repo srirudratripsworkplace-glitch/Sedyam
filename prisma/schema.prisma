@@ -1,0 +1,59 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Category {
+  CUSTOMERS
+  B2B
+  RETAILERS
+}
+
+enum EnquiryStatus {
+  NEW
+  CONTACTED
+  CLOSED
+}
+
+model Product {
+  id          Int       @id @default(autoincrement())
+  name        String    @db.VarChar(180)
+  slug        String    @unique @db.VarChar(200)
+  description String    @db.Text
+  category    Category
+  division    String?   @db.VarChar(180)
+  image       String?   @db.VarChar(500)
+  image2      String?   @db.VarChar(500)
+  visible     Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  enquiries   Enquiry[]
+
+  @@index([category, visible])
+}
+
+model Admin {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique @db.VarChar(190)
+  passwordHash String   @db.VarChar(255)
+  createdAt    DateTime @default(now())
+}
+
+model Enquiry {
+  id        Int           @id @default(autoincrement())
+  name      String        @db.VarChar(160)
+  phone     String        @db.VarChar(40)
+  email     String?       @db.VarChar(190)
+  message   String        @db.Text
+  category  Category
+  status    EnquiryStatus @default(NEW)
+  productId Int?
+  product   Product?      @relation(fields: [productId], references: [id], onDelete: SetNull)
+  createdAt DateTime      @default(now())
+
+  @@index([status, createdAt])
+}
