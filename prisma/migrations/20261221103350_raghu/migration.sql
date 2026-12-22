@@ -1,2 +1,2 @@
 -- AlterTable
-ALTER TABLE `product` ADD COLUMN `image2` VARCHAR(500) NULL;
+ALTER TABLE `Product` ADD COLUMN `image2` VARCHAR(500) NULL;
