@@ -18,6 +18,8 @@ build/
 
 # Local exports and production database backups
 backups/
+uploads/
+MV BIOLOGICALS.zip
 
 # OS files
 .DS_Store

@@ -10,4 +10,4 @@ React + TypeScript + Vite storefront and admin panel, with an Express REST API, 
 4. In one terminal run `npm.cmd run server`; in another run `npm.cmd run dev`.
 5. Open `http://localhost:5173`. Admin panel: `/admin/login`.
 
-The seed account is configured through `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` (defaults are `admin@sedyam.in` and `SedyamAdmin123!`). Update these before using a public deployment. Product images are stored in the local `uploads/` directory; use persistent storage and HTTPS in production. The public WhatsApp destination can be changed with `VITE_WHATSAPP_NUMBER`.
+The seed account is configured through `ADMIN_EMAIL` and `ADMIN_PASSWORD` in `.env` (defaults are `admin@sedyam.in` and `SedyamAdmin123!`). Update these before using a public deployment. Product images are stored in the local `uploads/` directory; use persistent storage and HTTPS in production. Website and product enquiries use the official contact number +91 93818 50688.
