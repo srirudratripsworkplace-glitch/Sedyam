@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="640" viewBox="0 0 960 640" fill="none">
+  <g stroke="#f2c4a2" stroke-opacity=".18" stroke-width="1.5">
+    <path d="M640 75 735 130 735 240 640 295 545 240 545 130 640 75Z"/><path d="m735 130 96-55m-96 165 96 55m-191 0-96 55M545 130l-96-55m191 0V-25m0 320v110"/>
+    <path d="m818 366 70 40v81l-70 40-70-40v-81l70-40Z"/><path d="m888 406 62-36m-62 117 62 37m-132 3-62 37"/>
+    <circle cx="640" cy="75" r="8" fill="#f2c4a2"/><circle cx="735" cy="130" r="8" fill="#f2c4a2"/><circle cx="735" cy="240" r="8" fill="#f2c4a2"/><circle cx="640" cy="295" r="8" fill="#f2c4a2"/><circle cx="545" cy="240" r="8" fill="#f2c4a2"/><circle cx="545" cy="130" r="8" fill="#f2c4a2"/>
+    <circle cx="818" cy="366" r="6" fill="#f2c4a2"/><circle cx="888" cy="406" r="6" fill="#f2c4a2"/><circle cx="888" cy="487" r="6" fill="#f2c4a2"/><circle cx="818" cy="527" r="6" fill="#f2c4a2"/>
+  </g>
+  <g stroke="#d9e0ec" stroke-opacity=".08"><path d="M410 0v640M480 0v640M550 0v640M620 0v640M690 0v640M760 0v640M830 0v640M900 0v640"/><path d="M410 70h550M410 140h550M410 210h550M410 280h550M410 350h550M410 420h550M410 490h550M410 560h550"/></g>
+</svg>

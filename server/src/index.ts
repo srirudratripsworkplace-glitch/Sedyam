@@ -43,6 +43,31 @@ app.put('/api/admin/categories/:id', requireAdmin, async (req,res) => { const id
 app.delete('/api/admin/categories/:id', requireAdmin, async (req,res) => { const id=Number(req.params.id);if(!Number.isInteger(id)||id<1)return res.status(400).json({error:'Invalid category'});const n=await prisma.product.count({where:{categoryId:id}});if(n)return res.status(409).json({error:'Move products out of this category before deleting it'});try{await prisma.productCategory.delete({where:{id}});res.json({deleted:true});}catch(error:any){if(error?.code==='P2025')return res.status(404).json({error:'Category not found'});throw error;} });
 
 app.get('/api/health', (_req,res)=>res.json({ ok: true }));
+const sendSitemap = async (_req: express.Request,res: express.Response,next: express.NextFunction) => {
+  try {
+    const products = await prisma.product.findMany({
+      where: { visible: true },
+      select: { id: true, updatedAt: true, subcategory: true, division: true, category: true, productCategory: { select: { name: true } } },
+      orderBy: { id: 'asc' },
+    });
+    const xml = (value: string) => value.replace(/[<>&'\"]/g, character => ({ '<': '&lt;', '>': '&gt;', '&': '&amp;', "'": '&apos;', '"': '&quot;' })[character]!);
+    const urls = new Map<string, string | undefined>([['https://mvbiologicals.com/', undefined]]);
+    for (const product of products) {
+      urls.set(`https://mvbiologicals.com/products/${product.id}`, product.updatedAt.toISOString());
+      const subcategory = (product.productCategory?.name || product.subcategory || product.division || 'Other products').trim();
+      if (subcategory) {
+        const location = `https://mvbiologicals.com/products/subcategory/${product.category.toLowerCase()}/${encodeURIComponent(subcategory)}`;
+        const previous = urls.get(location);
+        if (!previous || product.updatedAt.toISOString() > previous) urls.set(location, product.updatedAt.toISOString());
+      }
+    }
+    const entries = [...urls].map(([location, lastmod]) => `<url><loc>${xml(location)}</loc>${lastmod ? `<lastmod>${xml(lastmod)}</lastmod>` : ''}</url>`);
+    res.status(200).type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${entries.join('')}</urlset>`);
+  } catch (error) { next(error); }
+};
+app.get('/sitemap.xml', sendSitemap);
+app.get('/api/sitemap.xml', sendSitemap);
+app.get('/robots.txt', (_req, res) => res.status(200).type('text/plain').send('User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /api/\n\nSitemap: https://mvbiologicals.com/sitemap.xml\n'));
 app.get('/api/products', async (req,res) => { const category = parseCategory(req.query.category); if (req.query.category && !category) return res.status(400).json({ error: 'Invalid category' }); const products = await prisma.product.findMany({ where: { visible: true, ...(category ? { category } : {}) }, include: { images: { orderBy: [{ position: 'asc' }, { id: 'asc' }] }, variants: { orderBy: { id: 'asc' } }, productCategory: true }, orderBy: { createdAt: 'desc' } }); res.json(products.map(p=>({...p,images:[...([p.image,p.image2].filter(Boolean).map((path,position)=>({id:-position-1,path,alt:p.name,position}))),...p.images]}))); });
 app.get('/api/products/:id', async (req,res) => { const product=await prisma.product.findFirst({where:{id:Number(req.params.id),visible:true},include:{images:{orderBy:[{position:'asc'},{id:'asc'}]},variants:{orderBy:{id:'asc'}},productCategory:true}});if(!product)return res.status(404).json({error:'Product not found'});res.json({...product,images:[...([product.image,product.image2].filter(Boolean).map((path,position)=>({id:-position-1,path,alt:product.name,position}))),...product.images]}); });
 app.post('/api/enquiries', async (req,res) => { const { name, phone, email, message, productId } = req.body; const category = parseCategory(req.body.category); if (!name || !phone || !message || !category) return res.status(400).json({ error: 'Name, phone, message and a valid section are required' }); const enquiry = await prisma.enquiry.create({ data: { name: String(name).slice(0,160), phone: String(phone).slice(0,40), email: email ? String(email).slice(0,190) : null, message: String(message).slice(0,5000), category, productId: productId ? Number(productId) : null } }); res.status(201).json({ id: enquiry.id, received: true }); });
