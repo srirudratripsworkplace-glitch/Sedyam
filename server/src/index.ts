@@ -27,8 +27,13 @@ function uploadedPath(file: Express.Multer.File) { return `/uploads/${file.filen
 function uploadedFilePath(publicPath: string) { const relative=decodeURIComponent(publicPath.slice('/uploads/'.length));const resolved=path.resolve(uploadDir,relative);if(resolved!==uploadDir&&!resolved.startsWith(uploadDir+path.sep))throw new Error('Invalid uploaded file path');return resolved; }
 function imageFiles(value: unknown): Express.Multer.File[] { return Array.isArray(value) ? value as Express.Multer.File[] : []; }
 function productImages(product: { id: number; name: string; image: string | null; image2: string | null; images: { id: number; path: string; alt: string | null; position: number }[] }) {
-  const legacy = [product.image ? { id: -1, path: product.image, alt: product.name, position: -2 } : null, product.image2 ? { id: -2, path: product.image2, alt: product.name, position: -1 } : null].filter(Boolean);
-  return [...legacy, ...product.images];
+  const legacy: { id: number; path: string; alt: string; position: number }[] = [];
+  if (product.image) legacy.push({ id: -1, path: product.image, alt: product.name, position: -2 });
+  if (product.image2) legacy.push({ id: -2, path: product.image2, alt: product.name, position: -1 });
+  return [...legacy, ...product.images].filter(image => {
+    if (!image.path.startsWith('/uploads/')) return true;
+    try { return fs.existsSync(uploadedFilePath(image.path)); } catch { return false; }
+  });
 }
 function parseMoney(value: unknown) { if (value === '' || value === null || value === undefined) return null; const n = Number(value); return Number.isFinite(n) && n >= 0 ? n : undefined; }
 async function verifyUploadedImages(req: express.Request, res: express.Response, next: express.NextFunction) { const files=imageFiles(req.files);try{for(const file of files){const handle=await fs.promises.open(file.path,'r');const header=Buffer.alloc(12);try{await handle.read(header,0,12,0);}finally{await handle.close();}const jpeg=header[0]===0xff&&header[1]===0xd8&&header[2]===0xff;const png=header.subarray(0,8).equals(Buffer.from([137,80,78,71,13,10,26,10]));const webp=header.toString('ascii',0,4)==='RIFF'&&header.toString('ascii',8,12)==='WEBP';if(!jpeg&&!png&&!webp)throw new Error('An uploaded file is not a valid JPEG, PNG or WebP image');}next();}catch(error){await Promise.all(files.map(file=>fs.promises.unlink(file.path).catch(()=>{})));res.status(400).json({error:error instanceof Error?error.message:'Image validation failed'});} }
