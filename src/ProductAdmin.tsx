@@ -11,7 +11,7 @@ type Variant = { id?: number; name: string; price: string | number | null; stock
 type ProductImage = { id: number; path: string; alt?: string | null };
 type Product = { id: number; name: string; description: string; category: Channel; categoryId?: number | null; division?: string | null; subcategory?: string | null; price?: string | number | null; visible: boolean; images: ProductImage[]; variants: Variant[] };
 type Enquiry = { id: number; name: string; phone: string; email?: string | null; message: string; category: Channel; status: 'NEW' | 'CONTACTED' | 'CLOSED'; createdAt: string; product?: { name: string } | null };
-const channels: { id: Channel; label: string }[] = [{ id: 'CUSTOMERS', label: 'Customers' }, { id: 'B2B', label: 'B2B' }, { id: 'RETAILERS', label: 'Retailers' }];
+const channels: { id: Channel; label: string }[] = [{ id: 'CUSTOMERS', label: 'Farmer Solutions' }, { id: 'B2B', label: 'Bulk & Institutional Solutions' }, { id: 'RETAILERS', label: 'Retailer & Distributor Range' }];
 const blankVariant = (): Variant => ({ name: '', price: null, stock: 0, sku: '' });
 
 export default function ProductAdmin() {
